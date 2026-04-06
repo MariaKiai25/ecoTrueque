@@ -1,0 +1,155 @@
+INTEGRANTES: Eyder Alexis Noreña Mejia - Maria Angelica Sanchez Sanchez
+
+EcoTrueque
+PLANTEAMIENTO DEL PROBLEMA
+El modelo de consumo actual se caracteriza por la adquisición constante de bienes que, tras un corto período de uso, son descartados o almacenados sin volver a utilizarse, aun cuando conservan valor funcional. Esta situación contribuye al aumento de residuos sólidos y al uso excesivo de recursos naturales, lo cual contradice los principios establecidos en el Objetivo de Desarrollo Sostenible 12, que promueve la producción y el consumo responsables.
+En el contexto del Politécnico Colombiano Jaime Isaza Cadavid, sede Poblado, es común que estudiantes, docentes y miembros de la comunidad académica adquieran libros académicos, prendas de vestir en buen estado, juguetes y útiles o materiales de estudio (por ejemplo, calculadoras, accesorios o implementos utilizados en cursos). Después de un semestre o de determinado período, muchos de estos artículos dejan de utilizarse, pese a que podrían ser aprovechados por otros integrantes de la institución.
+Si bien en la sede Poblado existen puntos físicos para el intercambio de libros y espacios como la ludoteca, que promueve actividades y la circulación de materiales relacionados con el juego, no existe actualmente una herramienta institucional o una plataforma digital que centralice y organice estos intercambios de forma accesible para toda la comunidad. La ausencia de un mecanismo digital dificulta la visibilidad de los artículos disponibles y de las necesidades de otros usuarios, lo que limita las oportunidades de reducir residuos, fortalecer la economía circular y facilitar el acceso a bienes reutilizables.
+En este sentido, surge la necesidad de desarrollar una solución tecnológica dirigida inicialmente a la comunidad del Politécnico Colombiano Jaime Isaza Cadavid, sede Poblado, que permita conectar a sus miembros para intercambiar objetos reutilizables de manera organizada, segura y accesible. Por lo tanto, se plantea la siguiente pregunta: ¿Cómo diseñar una plataforma digital que fomente el intercambio de libros académicos, ropa en buen estado, juguetes y materiales de estudio dentro del Politécnico, y que contribuya al cumplimiento del ODS 12 mediante la reducción de residuos y la promoción del consumo responsable en el entorno universitario?
+
+ALCANCE DEL PROYECTO
+El presente proyecto tiene como alcance el diseño y desarrollo de una aplicación web dirigida inicialmente a la comunidad del Politécnico Colombiano Jaime Isaza Cadavid, sede Poblado, enfocada en el intercambio de libros académicos, ropa en buen estado, juguetes y materiales de estudio. La plataforma estará orientada a estudiantes, docentes y personal administrativo, promoviendo la reutilización de bienes dentro del entorno universitario y contribuyendo al cumplimiento del Objetivo de Desarrollo Sostenible 12.
+El sistema permitirá el registro e inicio de sesión con correo institucional, y la creación de un catálogo digital en el que los usuarios podrán publicar artículos con información detallada (categoría, descripción, estado y disponibilidad). Asimismo, la plataforma ofrecerá funciones de visualización y búsqueda de artículos, y la opción de realizar solicitudes de intercambio, de modo que una persona pueda solicitar un artículo disponible o manifestar la necesidad de un artículo específico, permitiendo que otros usuarios identifiquen dichas solicitudes y se dinamice la circulación de los intercambios dentro de la comunidad.
+Adicionalmente, la solución tendrá en cuenta la existencia de puntos físicos en la sede Poblado donde actualmente se facilita el intercambio de libros y espacios como la ludoteca, integrándose como referentes del proceso de intercambio, de manera que la plataforma funcione como un canal de organización y conexión que complemente estas iniciativas presenciales. El sistema también contará con un historial básico de solicitudes e intercambios para el control interno de la actividad dentro de la aplicación.
+En cuanto al alcance técnico, el proyecto se desarrollará como una aplicación web bajo una arquitectura cliente-servidor, utilizando una base de datos relacional para la gestión de la información. El desarrollo se realizará en un período aproximado de tres meses, incluyendo fases de análisis, diseño, implementación y pruebas.
+El proyecto no contempla funcionalidades como pagos en línea, envíos automatizados, integración directa con sistemas internos institucionales, aplicación móvil nativa ni validación legal de los intercambios realizados, limitándose al diseño de una plataforma digital que facilite la conexión, publicación y solicitud de artículos para promover la reutilización dentro de la comunidad universitaria.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+MER
+
+Diagrama lógico
+USUARIO 1—N ARTICULO
+CATEGORIA 1—N ARTICULO
+ARTICULO 1—N ARTICULO_IMAGEN
+USUARIO 1—N SOLICITUD
+ARTICULO 1—N SOLICITUD(solo solicitudes sobre artículo publicado)
+SOLICITUD 0..1—1 INTERCAMBIO(solo cuando se acepta)
+PUNTO_INTERCAMBIO 1—N INTERCAMBIO
+3) Entidades y atributos (PK/FK)
+3.1 USUARIO
+USUARIO
+id_usuario (PK)
+nombres
+apellidos
+correo_institucional (UNIQUE)
+password_hash(si no usas SSO)
+rol (ENUM: ESTUDIANTE, DOCENTE, ADMINISTRATIVO, ADMIN)
+estado (ENUM: ACTIVO, INACTIVO, SUSPENDIDO)
+fecha_registro
+ultimo_login (opcional)
+Regla clave: correo debe cumplir dominio institucional (p. ej. @elpoli.edu.co o el que aplique).
+3.2 CATEGORIA
+CATEGORIA
+id_categoria (PK)
+nombre (UNIQUE) → (Libros, Ropa, Juguetes, Material de estudio)
+descripcion (opcional)
+activa (boolean)
+
+
+
+3.3 ARTICULO
+ARTICULO
+id_articulo (PK)
+id_usuario_publicador (FK → USUARIO.id_usuario)
+id_categoria (FK → CATEGORIA.id_categoria)
+titulo
+descripcion
+condicion (ENUM: NUEVO, COMO_NUEVO, BUENO, REGULAR)
+estado_publicacion (ENUM: DISPONIBLE, RESERVADO, INTERCAMBIADO, INACTIVO)
+fecha_publicacion
+fecha_actualizacion
+Notas:
+RESERVADO cuando hay solicitud aceptada en proceso.
+INTERCAMBIADO cuando el intercambio se cierra.
+3.4 ARTICULO_IMAGEN (opcional pero recomendable)
+ARTICULO_IMAGEN
+id_imagen (PK)
+id_articulo (FK → ARTICULO.id_articulo)
+url_imagen(o path en storage)
+orden (int)
+es_principal (boolean)
+3.5 SOLICITUD (el corazón del flujo)
+Una sola tabla para 2 casos:
+Solicitud sobre un artículo publicado
+Solicitud de necesidad (busco X)
+SOLICITUD
+id_solicitud (PK)
+tipo (ENUM: SOBRE_ARTICULO, NECESIDAD)
+id_solicitante (FK → USUARIO.id_usuario)
+id_articulo (FK → ARTICULO.id_articulo, NULL si NECESIDAD)
+id_categoria (FK → CATEGORIA.id_categoria, NULL si SOBRE_ARTICULO o se puede llenar igual)
+titulo_necesidad (NULL si SOBRE_ARTICULO)
+descripcion_necesidad (NULL si SOBRE_ARTICULO)
+estado (ENUM: PENDIENTE, ACEPTADA, RECHAZADA, CANCELADA, CERRADA)
+fecha_creacion
+fecha_actualizacion
+Regla clave: un usuario no puede solicitar su propio artículo.
+
+3.6 PUNTO_INTERCAMBIO (referencia a sede Poblado)
+PUNTO_INTERCAMBIO
+id_punto (PK)
+nombre(ej: “Punto intercambio de libros”, “Ludoteca”)
+sede(“Poblado”)
+descripcion (opcional)
+ubicacion_texto(“Bloque X, piso Y…”)
+horario (opcional)
+activo (boolean)
+
+3.7 INTERCAMBIO (se crea cuando una solicitud es aceptada)
+INTERCAMBIO
+id_intercambio (PK)
+id_solicitud (FK → SOLICITUD.id_solicitud, UNIQUE)
+id_solicitante (FK → USUARIO.id_usuario)
+id_oferente (FK → USUARIO.id_usuario) (dueño del artículo en caso SOBRE_ARTICULO)
+id_punto (FK → PUNTO_INTERCAMBIO.id_punto)
+fecha_hora_propuesta (datetime)
+fecha_hora_confirmada (datetime, opcional)
+estado (ENUM: EN_PROCESO, COMPLETADO, CANCELADO, NO_SHOW)
+confirmacion_solicitante (boolean)
+confirmacion_oferente (boolean)
+fecha_cierre (datetime, opcional)
+
+
+Resumen: Función ↔ Tablas
+Registro/Login → USUARIO
+Publicar artículo → ARTICULO, ARTICULO_IMAGEN, CATEGORIA
+Catálogo/Búsqueda → ARTICULO, CATEGORIA, (IMAGEN)
+Solicitar artículo → SOLICITUD (+ cambia estado en ARTICULO)
+Solicitud de necesidad → SOLICITUD
+Aceptar/Rechazar → SOLICITUD, INTERCAMBIO, ARTICULO
+Seleccionar punto físico → PUNTO_INTERCAMBIO, INTERCAMBIO
+Historial → SOLICITUD, INTERCAMBIO, ARTICULO
+
+Funcionalidades del sistema
+MVP
+Autenticación y usuarios
+Registro / inicio de sesión con correo institucional.
+Perfil básico: nombre, rol (estudiante/docente/administrativo), estado (activo/inactivo).
+Catálogo
+Publicar artículo: categoría, título, descripción, estado/condición, fotos (opcional pero recomendado).
+Ver catálogo: listado, detalle.
+Buscar y filtrar: por categoría, texto, condición, disponibilidad.
+Solicitudes
+Solicitar un artículo publicado (workflow: pendiente → aceptada/rechazada/cancelada).
+“Solicitud de necesidad” (si alguien busca un artículo específico aunque no esté publicado) para mejorar circulación.
+Intercambio
+Cuando se acepta una solicitud, se genera un intercambio con:
+Punto físico (ej: “Intercambio de libros”, “Ludoteca” en sede Poblado).
+Fecha/hora (propuesta y confirmación).
+Confirmación de entrega (ambas partes) y cierre.
+Historial
+Historial de solicitudes e intercambios por usuario.
